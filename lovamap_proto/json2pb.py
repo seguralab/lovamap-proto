@@ -58,6 +58,12 @@ def json_to_protobuf(
                 raise json_format.ParseError(
                     "runConfiguration.surfaceHallwayThreshold must be finite and non-negative"
                 )
+            if config.HasField("shellThickness") and not (
+                math.isfinite(config.shellThickness) and config.shellThickness > 0
+            ):
+                raise json_format.ParseError(
+                    "runConfiguration.shellThickness must be finite and positive"
+                )
     except json_format.ParseError as e:
         print(f"Error: JSON validation failed: {e}", file=sys.stderr)
         sys.exit(1)
