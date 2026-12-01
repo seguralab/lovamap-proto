@@ -58,8 +58,8 @@ def json_to_protobuf(
                 raise json_format.ParseError(
                     "runConfiguration.surfaceHallwayThreshold must be finite and non-negative"
                 )
-            if config.HasField("shellThickness") and not (
-                math.isfinite(config.shellThickness) and config.shellThickness > 0
+            if config.HasField("shellThickness") and (
+                not math.isfinite(config.shellThickness) or config.shellThickness <= 0
             ):
                 raise json_format.ParseError(
                     "runConfiguration.shellThickness must be finite and positive"
