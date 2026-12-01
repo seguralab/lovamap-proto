@@ -56,6 +56,11 @@ def test_json_to_protobuf_invalid_json_type(invalid_wrong_type_json):
         None,
         {"surfaceHallwayThreshold": 0, "clusterExteriorPores": False},
         {"surfaceHallwayThreshold": 0.25, "clusterExteriorPores": True},
+        {
+            "surfaceHallwayThreshold": 0.25,
+            "clusterExteriorPores": True,
+            "shellThickness": 2.5,
+        },
     ],
 )
 def test_run_configuration_round_trip(
@@ -78,6 +83,9 @@ def test_run_configuration_round_trip(
     if configuration is not None:
         assert message.runConfiguration.HasField("surfaceHallwayThreshold")
         assert message.runConfiguration.HasField("clusterExteriorPores")
+        assert message.runConfiguration.HasField("shellThickness") == (
+            "shellThickness" in configuration
+        )
 
     protobuf_to_json(str(temp_output_file), str(temp_json_file))
     roundtrip = json.loads(temp_json_file.read_text())
@@ -108,6 +116,27 @@ def test_run_configuration_rejects_invalid_threshold(threshold, tmp_path):
                 "runConfiguration": {
                     "surfaceHallwayThreshold": threshold,
                     "clusterExteriorPores": False,
+                }
+            }
+        )
+    )
+    with pytest.raises(SystemExit) as exc_info:
+        json_to_protobuf(str(input_file), validate_only=True)
+    assert exc_info.value.code == 1
+
+
+@pytest.mark.parametrize("thickness", [0, -1, "NaN", "Infinity", "-Infinity"])
+def test_run_configuration_rejects_invalid_shell_thickness(thickness, tmp_path):
+    import json
+
+    input_file = tmp_path / "invalid-shell-thickness.json"
+    input_file.write_text(
+        json.dumps(
+            {
+                "runConfiguration": {
+                    "surfaceHallwayThreshold": 0,
+                    "clusterExteriorPores": False,
+                    "shellThickness": thickness,
                 }
             }
         )

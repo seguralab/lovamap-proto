@@ -105,6 +105,7 @@ message OtherDescriptors {
 message RunConfiguration {
     optional double surfaceHallwayThreshold = 1;
     optional bool clusterExteriorPores = 2;
+    optional double shellThickness = 3;
 }
 
 message Descriptors {
